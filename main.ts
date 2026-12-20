@@ -21,12 +21,15 @@ if (existsSync(join(here, 'screenshots'))) {
 }
 
 // Normalise permissions so the grader can read everything we wrote.
+// Only the entries inside the output directory: the directory itself is
+// the grader's mount (owned by root), so chmodding it fails with EPERM.
 function normalise(dir: string): void {
-  chmodSync(dir, 0o755);
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) normalise(path);
-    else chmodSync(path, 0o644);
+    if (statSync(path).isDirectory()) {
+      chmodSync(path, 0o755);
+      normalise(path);
+    } else chmodSync(path, 0o644);
   }
 }
 normalise(out);
